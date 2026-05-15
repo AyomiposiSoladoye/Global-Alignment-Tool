@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Sequence Alignment Tool - Phase D</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>Global Sequence Alignment Tool - Phase D</h1>
+            <p>Web-based Needleman-Wunsch Sequence Alignment</p>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab('align')">Align Sequences</button>
+            <button class="tab-button" onclick="switchTab('my-records')">My Records</button>
+            <button class="tab-button" onclick="switchTab('all-records')">All Records</button>
+            <button class="tab-button" onclick="switchTab('about')">About</button>
+        </div>
+
+        <!-- Tab Content -->
+        <div id="align" class="tab-content active">
+            <div class="two-column">
+                <!-- Input Column -->
+                <div class="input-column">
+                    <h2>Input Parameters</h2>
+                    
+                    <div class="form-group">
+                        <label>Username:</label>
+                        <input type="text" id="username" placeholder="Enter your username" class="form-input">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Sequence Type:</label>
+                        <select id="seq_type" class="form-input">
+                            {% for type_key, type_name in seq_types.items() %}
+                            <option value="{{ type_key }}">{{ type_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Scoring Preset:</label>
+                        <select id="preset" class="form-input">
+                            {% for preset_key, preset_data in presets.items() %}
+                            <option value="{{ preset_key }}">{{ preset_data.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Sequence 1:</label>
+                        <textarea id="seq1" rows="6" placeholder="Enter first sequence" class="form-input"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Sequence 2:</label>
+                        <textarea id="seq2" rows="6" placeholder="Enter second sequence" class="form-input"></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button onclick="performAlignment()" class="btn btn-primary">Perform Alignment</button>
+                        <button onclick="clearInputs()" class="btn btn-secondary">Clear</button>
+                    </div>
+                </div>
+
+                <!-- Results Column -->
+                <div class="results-column">
+                    <h2>Results</h2>
+                    <div id="results" class="results-box">
+                        <p class="placeholder">Results will appear here...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Records Tab -->
+        <div id="my-records" class="tab-content">
+            <h2>My Alignment Records</h2>
+            <div class="form-group">
+                <input type="text" id="records-username" placeholder="Enter username to view records" class="form-input">
+                <button onclick="loadMyRecords()" class="btn btn-primary">Load Records</button>
+            </div>
+            <div id="my-records-content" class="records-box">
+                <p class="placeholder">Enter username and click Load Records</p>
+            </div>
+        </div>
+
+        <!-- All Records Tab -->
+        <div id="all-records" class="tab-content">
+            <h2>All Alignment Records</h2>
+            <button onclick="loadAllRecords()" class="btn btn-primary">Load All Records</button>
+            <div id="all-records-content" class="records-box">
+                <p class="placeholder">Click Load to view all records</p>
+            </div>
+        </div>
+
+        <!-- About Tab -->
+        <div id="about" class="tab-content">
+            <h2>About This Tool</h2>
+            <div class="about-content">
+                <h3>Global Sequence Alignment Tool</h3>
+                <p>This tool implements the <strong>Needleman-Wunsch algorithm</strong> for global sequence alignment.</p>
+                
+                <h4>Features:</h4>
+                <ul>
+                    <li>Support for DNA, RNA, and Protein sequences</li>
+                    <li>Multiple scoring presets for different sequence types</li>
+                    <li>Complete score matrix display</li>
+                    <li>Visual alignment with match/mismatch/gap indicators</li>
+                    <li>Database storage of alignments</li>
+                    <li>User-based record management</li>
+                </ul>
+
+                <h4>Scoring Presets:</h4>
+                <ul>
+                    <li><strong>DNA Standard:</strong> +2 match, -1 mismatch, -2 gap</li>
+                    <li><strong>DNA Strict:</strong> +1 match, -3 mismatch, -4 gap</li>
+                    <li><strong>RNA Standard:</strong> +2 match, -1 mismatch, -2 gap</li>
+                    <li><strong>Protein BLOSUM62:</strong> +4 match, -1 mismatch, -5 gap</li>
+                    <li><strong>Protein PAM250:</strong> +2 match, -2 mismatch, -3 gap</li>
+                    <li><strong>Liberal Alignment:</strong> +1 match, -1 mismatch, -1 gap</li>
+                </ul>
+
+                <h4>Alignment Notation:</h4>
+                <ul>
+                    <li><strong>|</strong> = Match (identical bases)</li>
+                    <li><strong>:</strong> = Mismatch (different bases)</li>
+                    <li><strong>Space</strong> = Gap (insertion/deletion)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Modal -->
+    <div id="loadingModal" class="modal">
+        <div class="modal-content">
+            <div class="spinner"></div>
+            <p>Processing alignment...</p>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
